@@ -108,6 +108,8 @@ async function talk(lines, onLine) {
   const t = await getTts();
   if (t) { const off = onLine && t.onLine?.(({ line }) => onLine(line)); try { await t.speak(lines.map(l => ({ text: l.t.slice(0, 1900), voice: l.s === 'b' ? 'airy' : 'rounded', language: 'pt-BR' }))); } finally { if (typeof off === 'function') off(); } return; }
   if (!window.speechSynthesis) throw Error('sem voz');
+  for (let i = 0; i < 15 && !speechSynthesis.getVoices().length; i++) await wait(100); // browsers list voices late
+  if (!speechSynthesis.getVoices().length) throw Error('sem voz');
   const vs = speechSynthesis.getVoices().filter(v => /^pt/i.test(v.lang)); let n = 0;
   for (const l of lines) { onLine?.(n++); await new Promise((ok, no) => { const u = new SpeechSynthesisUtterance(l.t); u.lang = 'pt-BR'; if (vs.length) u.voice = vs[l.s === 'b' ? vs.length - 1 : 0]; u.pitch = l.s === 'b' ? 1.25 : .95; u.onend = ok; u.onerror = no; speechSynthesis.speak(u); }); }
 }
@@ -129,7 +131,7 @@ const PlayActs = {
   self(b) { P.right = b.dataset.v === '1'; P.selfask = 0; P.judge = null; settle(); next(); },
   skipopen() { next(); },
   async explain(b) { const run = P, i = P.i, s = P.steps[i]; b.disabled = true; b.textContent = 'Pensando...'; let m; try { m = (await again(await Store.get('c_' + s.cid), s.st, given(s, P.a))).text; } catch (e) { m = e.message; } if (P === run && P.i === i && P.phase === 'fb') { P.more = m; drawPlay(1); $('#more').scrollIntoView({ block: 'nearest' }); } },
-  async say(b) { const s = P.steps[P.i].st; if (b.dataset.on) { b.dataset.on = ''; return stopTalk(); } b.dataset.on = '1'; try { await talk([{ s: 'a', t: `${s.h}. ${s.p} ${s.ex}`.replace(/\*\*/g, '') }]); } catch (e) { if (e?.code === 'not_granted' || e?.message === 'sem voz') toast('A voz não está disponível aqui.'); } b.dataset.on = ''; },
+  async say(b) { const s = P.steps[P.i].st; if (b.dataset.on) { b.dataset.on = ''; return stopTalk(); } b.dataset.on = '1'; try { await talk([{ s: 'a', t: `${s.h}. ${s.p} ${s.ex}`.replace(/\*\*/g, '') }]); } catch (e) { if (b.dataset.on && b.isConnected) toast('A voz não está disponível aqui.'); } b.dataset.on = ''; },
   quit() { if (P.i === 0 || confirmQuit) { confirmQuit = 0; closePlay(); } else { confirmQuit = 1; toast('Toca de novo no X para sair. O progresso desta rodada se perde.'); setTimeout(() => confirmQuit = 0, 3600); } },
   done() { closePlay(); },
 };
