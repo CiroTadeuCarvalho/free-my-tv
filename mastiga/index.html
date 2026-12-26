@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Mastiga</title>
+<meta name="claude:search" content="Study app in Brazilian Portuguese that turns a PDF, video, social link, photo, pasted text or a plain topic into a gamified course, in the style of Duolingo. The learner follows a winding trail of short lessons, beats a boss per unit, does spaced review, listens to a two-voice podcast, asks a tutor and follows a dated study plan. River-blue scenery with a capybara mascot, streaks, XP, missions and medals.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header id="top"></header>
+<main id="app"><p class="boot">Abrindo o Mastiga...</p></main>
+<nav id="tabs" aria-label="Seções"></nav>
+<div id="play" tabindex="-1" hidden></div>
+<div id="sheet" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="drop" hidden><b>Solta aqui que eu mastigo</b></div>
+<input id="file" type="file" multiple hidden accept=".pdf,.docx,.pptx,.epub,.odt,.txt,.md,.csv,.srt,.vtt,.html,.htm,.json,image/*,video/*,audio/*">
+<script src="art.js"></script>
+<script src="demo.js"></script>
+<script src="store.js"></script>
+<script src="read.js"></script>
+<script src="ai.js"></script>
+<script src="player.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
