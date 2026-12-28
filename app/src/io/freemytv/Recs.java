@@ -78,6 +78,8 @@ final class Recs {
         {"okko", "okko", "ru.more.play"},
         {"crunchyroll", "crunchyroll", "com.crunchyroll.crunchyroid"},
         {"oneplay", "oneplay", "net.cme.voyo.cz.tvapp"},    // Czechia: Voyo and O2 TV became Oneplay, same app
+        {"pluto", "pluto", "tv.pluto.android"},        // free, with ads
+        {"plex", "plex", "com.plexapp.android"},       // free, with ads
     };
     private static final Map<String, String> SERVICE_NAME = new HashMap<>();
     static {
@@ -94,6 +96,8 @@ final class Recs {
         SERVICE_NAME.put("okko", "Okko");
         SERVICE_NAME.put("crunchyroll", "Crunchyroll");
         SERVICE_NAME.put("oneplay", "Oneplay");
+        SERVICE_NAME.put("pluto", "Pluto TV");
+        SERVICE_NAME.put("plex", "Plex");
     }
     /** Country for "what streams where" (config.properties "tmdb_region", e.g. US, GB, BR). */
     private static final String REGION = Config.TMDB_REGION.trim().toUpperCase(Locale.ROOT);
@@ -394,7 +398,7 @@ final class Recs {
         if (services.isEmpty()) throw new IOException("none of the TV's streaming services are on TMDB");
         StringBuilder ids = new StringBuilder();
         for (int id : services.keySet()) ids.append(ids.length() == 0 ? "" : "|").append(id);
-        String common = "&language=" + lang() + "&watch_region=" + REGION + "&with_watch_monetization_types=flatrate&include_adult=false"
+        String common = "&language=" + lang() + "&watch_region=" + REGION + "&with_watch_monetization_types=" + URLEncoder.encode("flatrate|free|ads", "UTF-8") + "&include_adult=false"
                 + "&sort_by=popularity.desc&with_watch_providers=" + URLEncoder.encode(ids.toString(), "UTF-8")
                 + (Config.HIDE_ANIMATION ? "&without_genres=" + ANIMATION : "");
         // 1. Trending this week (TMDB goes by what people are watching and searching for right now), only what is
@@ -500,12 +504,15 @@ final class Recs {
         }
         JSONObject wp = o.optJSONObject("watch/providers");
         JSONObject br = wp == null ? null : wp.optJSONObject("results") == null ? null : wp.optJSONObject("results").optJSONObject(REGION);
-        JSONArray flat = br == null ? null : br.optJSONArray("flatrate");
-        for (int i = 0; flat != null && i < flat.length() && p.app == null; i++) {
-            String[] s = service(flat.getJSONObject(i).optString("provider_name"));
-            if (s != null && installed(s[2])) {
-                p.app = s[1];
-                p.pkg = s[2];
+        // A subscription first (no ads, usually), then the free services.
+        for (String type : new String[] {"flatrate", "free", "ads"}) {
+            JSONArray list = br == null ? null : br.optJSONArray(type);
+            for (int i = 0; list != null && i < list.length() && p.app == null; i++) {
+                String[] s = service(list.getJSONObject(i).optString("provider_name"));
+                if (s != null && installed(s[2])) {
+                    p.app = s[1];
+                    p.pkg = s[2];
+                }
             }
         }
         if (p.app != null) parts.add(SERVICE_NAME.get(p.app));
@@ -640,7 +647,8 @@ final class Recs {
                     String name = s.optString("name").toLowerCase(Locale.ROOT).replace(" ", "");
                     String want = service[0].replace(" ", "");
                     boolean same = want.equals("max") ? name.equals("max") : name.contains(want);
-                    if (same && s.optString("type").equals("sub") && s.optString("web_url").startsWith("https://")) link = s.optString("web_url");
+                    String type = s.optString("type");
+                    if (same && (type.equals("sub") || type.equals("free")) && s.optString("web_url").startsWith("https://")) link = s.optString("web_url");
                 }
             }
             cache.edit().putString(linkKey(p), link).apply();
