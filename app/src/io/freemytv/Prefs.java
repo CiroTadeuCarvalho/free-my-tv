@@ -107,6 +107,21 @@ final class Prefs {
         version++;
     }
 
+    // MARK: - TMDB key
+
+    /** The key typed on the TV, or the one from config.properties. Never shown or logged. */
+    static String tmdbKey() {
+        return (app == null ? Config.TMDB_KEY : sp().getString("tmdb_key", Config.TMDB_KEY)).trim();
+    }
+
+    /** Empty goes back to the one from config.properties. */
+    static void setTmdbKey(String key) {
+        String v = key.replaceAll("\\s", "");   // a pasted key can bring spaces and line breaks
+        if (v.isEmpty()) sp().edit().remove("tmdb_key").apply();
+        else sp().edit().putString("tmdb_key", v).apply();
+        version++;
+    }
+
     /** The home screen's soft click when moving and opening. */
     static boolean sounds() { return sp().getBoolean("sounds", true); }
     static void setSounds(boolean on) { put("sounds", on); }

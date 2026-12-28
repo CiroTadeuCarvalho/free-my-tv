@@ -123,7 +123,7 @@ Changed something? Run `./build.sh` and install again. Keep `freemytv.keystore`:
 
 ### The TMDB key
 
-Free, and it takes two minutes: create an account at [themoviedb.org](https://www.themoviedb.org/signup), then open [Settings → API](https://www.themoviedb.org/settings/api) and request a developer key. Paste the *API Read Access Token* (or the *API Key*) after `tmdb_key=`. It's your key: `config.properties` stays out of git.
+Free, and it takes two minutes: create an account at [themoviedb.org](https://www.themoviedb.org/signup), then open [Settings → API](https://www.themoviedb.org/settings/api) and request a developer key. Paste the *API Read Access Token* (or the *API Key*) after `tmdb_key=`. It's your key: `config.properties` stays out of git. On Google TV you can also type or paste it on the TV: *Free My TV* → *Home Settings* → *TMDB key*.
 
 ### Opening a title, not just its app (optional)
 
